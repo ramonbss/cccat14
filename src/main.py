@@ -5,50 +5,44 @@ from src.conf.paths import DATABASE_FOLDER
 
 
 def validate_cpf(cpf):
-    if cpf:
-        if len(cpf) >= 11 and len(cpf) <= 14:
-            # cleaning cpf
-            cpf = (
-                cpf.replace(".", "").replace(".", "").replace("-", "").replace(" ", "")
-            )
-            if not all(c == cpf[0] for c in cpf):
-                try:
-                    d1, d2 = 0, 0
-                    dg1, dg2, rest = 0, 0, 0
-                    digito = 0
-                    for nCount in range(1, len(cpf) - 1):
-                        digito = int(cpf[nCount - 1 : nCount])
-                        d1 = d1 + (11 - nCount) * digito
-                        d2 = d2 + (12 - nCount) * digito
-                    rest = d1 % 11
-                    dg1 = 0 if rest < 2 else 11 - rest
-                    d2 += 2 * dg1
-                    rest = d2 % 11
-                    dg2 = 0 if rest < 2 else 11 - rest
-                    nDigVerific = cpf[len(cpf) - 2 : len(cpf)]
-                    nDigResult = f"{dg1}{dg2}"
-                    return nDigVerific == nDigResult
-                except Exception as e:
-                    print(f"Erro !{e}")
-                    return False
-            else:
-                return False
-        else:
-            return False
-    else:
+    if not cpf:
         return False
+    cpf = clean_cpf(cpf)
+    if is_cpf_invalid_length(cpf):
+        return False
+    if is_all_digits_the_same(cpf):
+        return False
+    dg1 = calcular_digito_cpf(cpf, 10)
+    dg2 = calcular_digito_cpf(cpf, 11)
+    check_digit = extract_check_digit(cpf)
+    calculated_check_digit = f"{dg1}{dg2}"
+    return check_digit == calculated_check_digit
 
 
-def is_invalid_name(name):
-    return not re.match(r"[a-zA-Z]+ [a-zA-Z]+", name)
+def clean_cpf(cpf: str):
+    return re.sub(r"\D+", "", cpf)
 
 
-def is_invalid_email(email):
-    return not re.match(r"^(.+)@(.+)$", email)
+def is_cpf_invalid_length(cpf: str):
+    return len(cpf) != 11
 
 
-def is_invalid_car_plate(car_plate):
-    return not re.match(r"[A-Z]{3}[0-9]{4}", car_plate)
+def is_all_digits_the_same(cpf: str):
+    return all(c == cpf[0] for c in cpf)
+
+
+def calcular_digito_cpf(cpf: str, fator: int):
+    total = 0
+    for digito in cpf:
+        if fator > 1:
+            total += int(digito) * fator
+            fator -= 1
+    resto = total % 11
+    return 0 if resto < 2 else 11 - resto
+
+
+def extract_check_digit(cpf: str):
+    return cpf[9:]
 
 
 async def signup(signup_infos):
@@ -86,3 +80,26 @@ async def signup(signup_infos):
         return {"accountId": account_id}
     finally:
         await database_connection.close()
+
+
+async def get_user_account(email: str):
+    database_connection = await aiosqlite.connect(f"{DATABASE_FOLDER}/app.db")
+    try:
+        async with database_connection.execute(
+            "SELECT * FROM cccat14_account WHERE email = ?", (email,)
+        ) as cursor:
+            return await cursor.fetchone()
+    finally:
+        await database_connection.close()
+
+
+def is_invalid_name(name):
+    return not re.match(r"[a-zA-Z]+ [a-zA-Z]+", name)
+
+
+def is_invalid_email(email):
+    return not re.match(r"^(.+)@(.+)$", email)
+
+
+def is_invalid_car_plate(car_plate):
+    return not re.match(r"[A-Z]{3}[0-9]{4}", car_plate)
