@@ -1,7 +1,6 @@
-from src import main
-import sqlite3
 import pytest
 import httpx
+from src.signup import Signup
 
 API_ENDPOINT = "http://localhost:8080/"
 
@@ -37,28 +36,6 @@ def input_signup_unique():
     return input_signup
 
 
-def test_cpf_empty():
-    assert main.validate_cpf("") == False
-    assert main.validate_cpf(None) == False
-
-
-def test_cpf_has_all_equal_characters(input_signup_unique):
-    assert main.validate_cpf("1" * 11) == False
-
-
-@pytest.mark.parametrize(
-    "valid_cpfs",
-    ["97456321558", "124.318.060-90", "332.173.790-63", "422.111.850-45"],
-)
-def test_cpf_is_valid(valid_cpfs):
-    assert main.validate_cpf(valid_cpfs) == True
-
-
-def test_cpf_is_invalid():
-    assert main.validate_cpf("12345678901") == False
-    assert main.validate_cpf("97456321528") == False
-
-
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     "cpf_values", ["", None, "1" * 11, "123456789", "sfsdfsdf", "123"]
@@ -66,14 +43,14 @@ def test_cpf_is_invalid():
 async def test_dont_signup_if_invalid_cpf(input_signup, cpf_values):
     input_signup["cpf"] = cpf_values
     with pytest.raises(ValueError, match="Invalid cpf"):
-        await main.signup(input_signup)
+        await Signup().execute(input_signup)
 
 
 @pytest.mark.asyncio
 async def test_dont_signup_if_invalid_email(input_signup):
     input_signup["email"] = "invalid"
     with pytest.raises(ValueError, match="Invalid email"):
-        await main.signup(input_signup)
+        await Signup().execute(input_signup)
 
 
 @pytest.mark.asyncio
