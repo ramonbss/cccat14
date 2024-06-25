@@ -4,7 +4,10 @@ import aiosqlite
 from src.conf.paths import DATABASE_FOLDER
 from fastapi import FastAPI
 import logging
+from src.model.signup_info import SignupInfo
+import httpx
 from fastapi import HTTPException, Response, status
+from src.AccountDAO import AccountDAO
 
 logging.basicConfig(level=logging.WARNING)
 logger = logging.getLogger(__name__)
@@ -74,51 +77,27 @@ def extract_check_digit(cpf: str):
 
 
 async def signup(signup_infos):
-    database_connection = await aiosqlite.connect(f"{DATABASE_FOLDER}/app.db")
-    try:
-        account_id = str(uuid.uuid4())
-        async with database_connection.execute(
-            "SELECT * FROM cccat14_account WHERE email = ?", (signup_infos["email"],)
-        ) as cursor:
-            user_account = await cursor.fetchone()
-        if user_account:
-            raise ValueError("Duplicated account")
-        if is_invalid_name(signup_infos["name"]):
-            raise ValueError("Invalid name")
-        if is_invalid_email(signup_infos["email"]):
-            raise ValueError("Invalid email")
-        if not validate_cpf(signup_infos["cpf"]):
-            raise ValueError("Invalid cpf")
-        if signup_infos["isDriver"] and is_invalid_car_plate(signup_infos["carPlate"]):
-            raise ValueError("Invalid car plate")
+    accountDAO = AccountDAO()
+    signup_infos["account_id"] = str(uuid.uuid4())
+    user_account = await accountDAO.get_by_email(signup_infos["email"])
+    if user_account:
+        raise ValueError("Duplicated account")
+    if is_invalid_name(signup_infos["name"]):
+        raise ValueError("Invalid name")
+    if is_invalid_email(signup_infos["email"]):
+        raise ValueError("Invalid email")
+    if not validate_cpf(signup_infos["cpf"]):
+        raise ValueError("Invalid cpf")
+    if signup_infos["isDriver"] and is_invalid_car_plate(signup_infos["carPlate"]):
+        raise ValueError("Invalid car plate")
 
-        await database_connection.execute(
-            "INSERT INTO cccat14_account (account_id, name, email, cpf, car_plate, is_passenger, is_driver) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (
-                account_id,
-                signup_infos["name"],
-                signup_infos["email"],
-                signup_infos["cpf"],
-                signup_infos["carPlate"],
-                bool(signup_infos["isPassenger"]),
-                bool(signup_infos["isDriver"]),
-            ),
-        )
-        await database_connection.commit()
-        return {"accountId": account_id}
-    finally:
-        await database_connection.close()
+    await accountDAO.save(signup_infos)
+    return {"accountId": signup_infos["account_id"]}
 
 
 async def get_user_account(email: str):
-    database_connection = await aiosqlite.connect(f"{DATABASE_FOLDER}/app.db")
-    try:
-        async with database_connection.execute(
-            "SELECT * FROM cccat14_account WHERE email = ?", (email,)
-        ) as cursor:
-            return await cursor.fetchone()
-    finally:
-        await database_connection.close()
+    accountDAO = AccountDAO()
+    return await accountDAO.get_by_email(email)
 
 
 def is_invalid_name(name):
