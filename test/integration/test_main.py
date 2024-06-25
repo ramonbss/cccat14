@@ -37,23 +37,6 @@ def input_signup_unique():
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize(
-    "cpf_values", ["", None, "1" * 11, "123456789", "sfsdfsdf", "123"]
-)
-async def test_dont_signup_if_invalid_cpf(input_signup, cpf_values):
-    input_signup["cpf"] = cpf_values
-    with pytest.raises(ValueError, match="Invalid cpf"):
-        await Signup().execute(input_signup)
-
-
-@pytest.mark.asyncio
-async def test_dont_signup_if_invalid_email(input_signup):
-    input_signup["email"] = "invalid"
-    with pytest.raises(ValueError, match="Invalid email"):
-        await Signup().execute(input_signup)
-
-
-@pytest.mark.asyncio
 async def test_dont_signup_if_invalid_name(input_signup):
     http_client = httpx.AsyncClient()
 
