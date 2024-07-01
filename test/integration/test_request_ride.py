@@ -3,8 +3,8 @@ from src.AccountDAODatabase import AccountDAODatabase
 from src.signup import Signup
 from src.request_ride import RequestRide
 from src.RideDAODatabase import RideDAODatabase
-from datetime import datetime
 from src.get_ride import GetRide
+from random import randint
 
 
 @pytest.fixture
@@ -14,7 +14,6 @@ def signup() -> Signup:
 
 @pytest.fixture
 def input_signup_unique():
-    from random import randint
 
     random_element = "".join([chr(randint(0, 2) + 97) for _ in range(10)])
     input_signup = {
@@ -36,7 +35,7 @@ async def test_can_request_ride(input_signup_unique, signup):
     request_ride = RequestRide(RideDAODatabase())
     input_request_ride = {
         "passenger_id": signup_result["accountId"],
-        "driver_id": "",
+        "driver_id": "".join([chr(randint(0, 2) + 97) for _ in range(10)]),
         "fare": "",
         "distance": "",
         "status": "",
@@ -45,6 +44,7 @@ async def test_can_request_ride(input_signup_unique, signup):
         "to_lat": 0,
         "to_long": 0,
     }
+    print(f"Input request ride: {input_request_ride}")
     output_request_ride = await request_ride.execute(input_request_ride)
     assert output_request_ride["ride_id"]
     ride_id = output_request_ride["ride_id"]

@@ -1,14 +1,16 @@
 from fastapi import FastAPI, HTTPException, Response, status
 from src.signup import Signup
+from src.AccountDAODatabase import AccountDAODatabase
 from src.get_user_account import GetAccount
 
 app = FastAPI()
+account_database = AccountDAODatabase()
 
 
 @app.post("/signup/", status_code=status.HTTP_201_CREATED)
 async def api_signup(signup_infos: dict, response: Response):
     try:
-        server_result = await Signup().execute(signup_infos)
+        server_result = await Signup(account_database).execute(signup_infos)
         print(f"Server result: {server_result}")
         print(f"Signup input: {signup_infos}")
         return server_result
@@ -20,6 +22,6 @@ async def api_signup(signup_infos: dict, response: Response):
 
 @app.get("/user/{email}")
 async def api_get_user_account(email: str):
-    result = await GetAccount().execute(email)
+    result = await GetAccount(account_database).execute(email)
     if result:
         return result
