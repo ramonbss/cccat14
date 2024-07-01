@@ -1,6 +1,7 @@
 import pytest
 import httpx
 from src.signup import Signup
+from src.AccountDAODatabase import AccountDAODatabase
 
 API_ENDPOINT = "http://localhost:8080/"
 
@@ -43,14 +44,14 @@ def input_signup_unique():
 async def test_dont_signup_if_invalid_cpf(input_signup, cpf_values):
     input_signup["cpf"] = cpf_values
     with pytest.raises(ValueError, match="Invalid cpf"):
-        await Signup().execute(input_signup)
+        await Signup(AccountDAODatabase()).execute(input_signup)
 
 
 @pytest.mark.asyncio
 async def test_dont_signup_if_invalid_email(input_signup):
     input_signup["email"] = "invalid"
     with pytest.raises(ValueError, match="Invalid email"):
-        await Signup().execute(input_signup)
+        await Signup(AccountDAODatabase()).execute(input_signup)
 
 
 @pytest.mark.asyncio

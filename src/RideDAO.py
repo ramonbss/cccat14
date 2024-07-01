@@ -1,0 +1,11 @@
+from abc import ABC, abstractmethod
+
+
+class RideDAO(ABC):
+    def __init__(self) -> None: ...
+
+    @abstractmethod
+    async def save(self, ride_infos): ...
+
+    @abstractmethod
+    async def get_ride(self, ride_id: str): ...

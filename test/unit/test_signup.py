@@ -3,11 +3,12 @@ from src.signup import Signup
 from src.get_user_account import GetAccount
 from unittest.mock import AsyncMock
 from src.AccountDAO import AccountDAO
+from src.AccountDAODatabase import AccountDAODatabase
 
 
 @pytest.fixture
 def signup() -> Signup:
-    return Signup()
+    return Signup(AccountDAODatabase())
 
 
 @pytest.fixture
@@ -119,7 +120,7 @@ async def test_user_can_signup(input_signup_unique, signup, mocker):
     assert signup_result
     assert "accountId" in signup_result
     assert signup_result["accountId"]
-    account = GetAccount()
+    account = GetAccount(AccountDAODatabase())
     mock_account_get_by_email = mocker.patch.object(
         account.accountDAO, "get_by_email", new_callable=AsyncMock
     )

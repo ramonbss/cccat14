@@ -1,11 +1,12 @@
 import pytest
 from src.signup import Signup
 from src.get_user_account import GetAccount
+from src.AccountDAODatabase import AccountDAODatabase
 
 
 @pytest.fixture
 def signup() -> Signup:
-    return Signup()
+    return Signup(AccountDAODatabase())
 
 
 @pytest.fixture
@@ -88,7 +89,9 @@ async def test_user_can_signup(input_signup_unique, signup):
     assert signup_result
     assert "accountId" in signup_result
     assert signup_result["accountId"]
-    created_account = await GetAccount().execute(input_signup_unique["email"])
+    created_account = await GetAccount(AccountDAODatabase()).execute(
+        input_signup_unique["email"]
+    )
     assert created_account
     print(created_account)
     keys_to_index = {

@@ -3,7 +3,12 @@ from src.conf.paths import DATABASE_FOLDER
 import asyncio
 
 
-async def create_db():
+async def create_databases():
+    await create_users_db()
+    await create_rides_db()
+
+
+async def create_users_db():
     async with aiosqlite.connect(f"{DATABASE_FOLDER}/app.db") as db:
         await db.execute(
             """
@@ -21,4 +26,26 @@ async def create_db():
         await db.commit()
 
 
-asyncio.run(create_db())
+async def create_rides_db():
+    async with aiosqlite.connect(f"{DATABASE_FOLDER}/app.db") as db:
+        await db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS cccat14_ride (
+                ride_id TEXT PRIMARY KEY,
+                passenger_id TEXT NOT NULL,
+                driver_id TEXT NOT NULL UNIQUE,
+                fare NUMERIC,
+                distance NUMERIC,
+                status TEXT,
+                from_lat NUMERIC,
+                from_long NUMERIC,
+                to_lat NUMERIC,
+                to_long NUMERIC,
+                date TIMESTAMP
+            )
+        """
+        )
+        await db.commit()
+
+
+asyncio.run(create_databases())

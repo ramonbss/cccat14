@@ -1,0 +1,6 @@
+.venv/
+**/__pycache__/
+cccat14_1/
+
+*.pyc
+/src/database/app.db

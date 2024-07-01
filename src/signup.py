@@ -2,13 +2,13 @@ import uuid
 import re
 from src.cpf_validator import validate_cpf
 
-from src.AccountDAO import AccountDAO
+from src.AccountDAODatabase import AccountDAODatabase
 
 
 class Signup:
 
-    def __init__(self) -> None:
-        self.accountDAO = AccountDAO()
+    def __init__(self, accountDAO: AccountDAODatabase) -> None:
+        self.accountDAO = accountDAO
 
     async def execute(self, signup_infos):
         signup_infos["account_id"] = str(uuid.uuid4())
