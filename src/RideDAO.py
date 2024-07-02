@@ -9,3 +9,6 @@ class RideDAO(ABC):
 
     @abstractmethod
     async def get_ride(self, ride_id: str): ...
+
+    @abstractmethod
+    async def get_ride_by_passenger_id(self, passenger_id: str): ...

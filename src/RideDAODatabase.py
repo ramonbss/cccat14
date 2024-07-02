@@ -29,12 +29,41 @@ class RideDAODatabase(RideDAO):
         finally:
             await database_connection.close()
 
+    def to_dict(self, database_output):
+        return (
+            {
+                "ride_id": database_output[0],
+                "passenger_id": database_output[1],
+                "driver_id": database_output[2],
+                "fare": database_output[3],
+                "distance": database_output[4],
+                "status": database_output[5],
+                "from_lat": database_output[6],
+                "from_long": database_output[7],
+                "to_lat": database_output[8],
+                "to_long": database_output[9],
+                "date": database_output[10],
+            }
+            if database_output
+            else None
+        )
+
     async def get_ride(self, ride_id: str):
         database_connection = await aiosqlite.connect(f"{DATABASE_FOLDER}/app.db")
         try:
             async with database_connection.execute(
                 "SELECT * FROM cccat14_ride WHERE ride_id = ?", (ride_id,)
             ) as cursor:
-                return await cursor.fetchone()
+                return self.to_dict(await cursor.fetchone())
+        finally:
+            await database_connection.close()
+
+    async def get_ride_by_passenger_id(self, passenger_id: str):
+        database_connection = await aiosqlite.connect(f"{DATABASE_FOLDER}/app.db")
+        try:
+            async with database_connection.execute(
+                "SELECT * FROM cccat14_ride WHERE passenger_id = ?", (passenger_id,)
+            ) as cursor:
+                return self.to_dict(await cursor.fetchone())
         finally:
             await database_connection.close()
