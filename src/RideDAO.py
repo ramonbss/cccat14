@@ -12,3 +12,6 @@ class RideDAO(ABC):
 
     @abstractmethod
     async def get_ride_by_passenger_id(self, passenger_id: str): ...
+
+    @abstractmethod
+    async def update(self, ride_infos): ...

@@ -67,3 +67,20 @@ class RideDAODatabase(RideDAO):
                 return self.to_dict(await cursor.fetchone())
         finally:
             await database_connection.close()
+
+    async def update(self, ride_infos):
+        database_connection = await aiosqlite.connect(f"{DATABASE_FOLDER}/app.db")
+        update_query = f"UPDATE cccat14_ride SET status = {ride_infos["status"]}, driver_id = {ride_infos["driver_id"]} WHERE ride_id = {ride_infos["ride_id"]}"
+        print(f"Update query: {update_query}")
+        try:
+            async with database_connection.execute(
+                "UPDATE cccat14_ride SET status = ?, driver_id = ? WHERE ride_id = ?",
+                (
+                    ride_infos["status"],
+                    ride_infos["driver_id"],
+                    ride_infos["ride_id"],
+                ),
+            ):
+                await database_connection.commit()
+        finally:
+            await database_connection.close()
