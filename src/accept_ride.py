@@ -9,6 +9,9 @@ class AcceptRide:
         self.account_dao = account_dao
 
     async def execute(self, input):
+        account = await self.account_dao.get_by_account_id(input["driver_id"])
+        if not account[6]:
+            raise ValueError("Only drivers can accept a ride")
         ride = await self.ride_dao.get_ride(input["ride_id"])
 
         ride["status"] = "accepted"

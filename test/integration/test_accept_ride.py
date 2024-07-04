@@ -97,3 +97,35 @@ async def test_can_accept_a_ride(
     ride_id = output_request_ride["ride_id"]
     output_get_ride = await GetRide(request_ride_dao).execute(ride_id)
     assert output_get_ride["status"] == "accepted"
+    assert output_get_ride["driver_id"] == output_signup_driver["accountId"]
+
+
+@pytest.mark.asyncio
+async def test_cant_accept_a_ride_if_not_driver(
+    input_passenger_signup_unique, input_driver_signup_unique, signup
+):
+    second_input_passenger = dict(input_driver_signup_unique)
+    second_input_passenger["isPassenger"] = True
+    second_input_passenger["isDriver"] = False
+
+    output_signup_passenger_result = await signup.execute(input_passenger_signup_unique)
+    input_request_ride = {
+        "passenger_id": output_signup_passenger_result["accountId"],
+        "driver_id": "".join([chr(randint(0, 2) + 97) for _ in range(10)]),
+        "fare": "",
+        "distance": "",
+        "status": "",
+        "from_lat": 0,
+        "from_long": 0,
+        "to_lat": 0,
+        "to_long": 0,
+    }
+    output_request_ride = await request_ride.execute(input_request_ride)
+    output_signup_invalid_driver = await signup.execute(second_input_passenger)
+    input_accept_ride = {
+        "ride_id": output_request_ride["ride_id"],
+        "driver_id": output_signup_invalid_driver["accountId"],
+    }
+
+    with pytest.raises(ValueError, match="Only drivers can accept a ride"):
+        await accept_ride.execute(input_accept_ride)
