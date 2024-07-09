@@ -33,7 +33,7 @@ async def create_rides_db():
             CREATE TABLE IF NOT EXISTS cccat14_ride (
                 ride_id TEXT PRIMARY KEY,
                 passenger_id TEXT NOT NULL,
-                driver_id TEXT NOT NULL UNIQUE,
+                driver_id TEXT,
                 fare NUMERIC,
                 distance NUMERIC,
                 status TEXT,

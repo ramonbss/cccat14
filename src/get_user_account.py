@@ -1,9 +1,9 @@
-from src.AccountDAO import AccountDAO
+from src.AccountRepository import AccountRepository
 
 
 class GetAccount:
-    def __init__(self, accountDAO: AccountDAO) -> None:
-        self.accountDAO = accountDAO
+    def __init__(self, account_repository: AccountRepository) -> None:
+        self.account_repository = account_repository
 
     async def execute(self, email: str):
-        return await self.accountDAO.get_by_email(email)
+        return await self.account_repository.get_by_email(email)

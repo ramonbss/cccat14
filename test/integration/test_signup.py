@@ -1,12 +1,12 @@
 import pytest
 from src.signup import Signup
 from src.get_user_account import GetAccount
-from src.AccountDAODatabase import AccountDAODatabase
+from src.AccountRepositoryDatabase import AccountRepositoryDatabase
 
 
 @pytest.fixture
 def signup() -> Signup:
-    return Signup(AccountDAODatabase())
+    return Signup(AccountRepositoryDatabase())
 
 
 @pytest.fixture
@@ -15,9 +15,9 @@ def input_signup():
         "name": "John Doe",
         "email": "john.doe@gmail.com",
         "cpf": "97456321558",
-        "isPassenger": True,
-        "isDriver": False,
-        "carPlate": "AAA9999",
+        "is_passenger": True,
+        "is_driver": False,
+        "car_plate": "AAA9999",
         "password": "123456",
     }
 
@@ -31,10 +31,10 @@ def input_signup_unique():
         "name": f"{random_element}John Doe",
         "email": f"{random_element}john.doe@gmail.com",
         "cpf": "97456321558",
-        "isPassenger": True,
-        "isDriver": False,
+        "is_passenger": True,
+        "is_driver": False,
         "password": f"{random_element}123456",
-        "carPlate": f"{random_element[:3].upper()}9999",
+        "car_plate": f"{random_element[:3].upper()}9999",
     }
 
     return input_signup
@@ -44,10 +44,10 @@ def input_signup_unique():
 @pytest.mark.parametrize(
     "cpf_values", ["", None, "1" * 11, "123456789", "sfsdfsdf", "123"]
 )
-async def test_dont_signup_if_invalid_cpf(input_signup, cpf_values, signup):
-    input_signup["cpf"] = cpf_values
+async def test_dont_signup_if_invalid_cpf(input_signup_unique, cpf_values, signup):
+    input_signup_unique["cpf"] = cpf_values
     with pytest.raises(ValueError, match="Invalid cpf"):
-        await signup.execute(input_signup)
+        await signup.execute(input_signup_unique)
 
 
 @pytest.mark.asyncio
@@ -58,19 +58,19 @@ async def test_dont_signup_if_invalid_email(input_signup, signup):
 
 
 @pytest.mark.asyncio
-async def test_dont_signup_if_invalid_name(input_signup, signup):
-    input_signup["name"] = "John"
+async def test_dont_signup_if_invalid_name(input_signup_unique, signup):
+    input_signup_unique["name"] = "John"
     with pytest.raises(ValueError, match="Invalid name"):
-        await signup.execute(input_signup)
+        await signup.execute(input_signup_unique)
 
 
 @pytest.mark.asyncio
-async def test_dont_signup_if_invalid_carplate(input_signup, signup):
-    input_signup["carPlate"] = "CAS203a"
-    input_signup["isDriver"] = True
-    input_signup["isPassenger"] = False
+async def test_dont_signup_if_invalid_carplate(input_signup_unique, signup):
+    input_signup_unique["car_plate"] = "CAS203a"
+    input_signup_unique["is_driver"] = True
+    input_signup_unique["is_passenger"] = False
     with pytest.raises(ValueError, match="Invalid car plate"):
-        await signup.execute(input_signup)
+        await signup.execute(input_signup_unique)
 
 
 @pytest.mark.asyncio
@@ -87,22 +87,13 @@ async def test_user_can_signup(input_signup_unique, signup):
     signup_result = await signup.execute(input_signup_unique)
     print(f"signup result: {signup_result}")
     assert signup_result
-    assert "accountId" in signup_result
-    assert signup_result["accountId"]
-    created_account = await GetAccount(AccountDAODatabase()).execute(
+    assert "account_id" in signup_result
+    created_account = await GetAccount(AccountRepositoryDatabase()).execute(
         input_signup_unique["email"]
     )
     assert created_account
     print(created_account)
-    keys_to_index = {
-        "name": 0,
-        "email": 1,
-        "cpf": 2,
-        "carPlate": 3,
-        "isPassenger": 4,
-        "isDriver": 5,
-    }
-    created_account = created_account[1:]
-    for key, index in keys_to_index.items():
-        print(f"k: {key} - v: {index}")
-        assert input_signup_unique[key] == created_account[index]
+    del input_signup_unique["password"]
+    print(f"created account: {created_account}")
+    for key in input_signup_unique:
+        assert input_signup_unique[key] == getattr(created_account, key)

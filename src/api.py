@@ -1,10 +1,10 @@
 from fastapi import FastAPI, HTTPException, Response, status
 from src.signup import Signup
-from src.AccountDAODatabase import AccountDAODatabase
+from src.AccountRepositoryDatabase import AccountRepositoryDatabase
 from src.get_user_account import GetAccount
 
 app = FastAPI()
-account_database = AccountDAODatabase()
+account_database = AccountRepositoryDatabase()
 
 
 @app.post("/signup/", status_code=status.HTTP_201_CREATED)

@@ -2,13 +2,13 @@ import pytest
 from src.signup import Signup
 from src.get_user_account import GetAccount
 from unittest.mock import AsyncMock
-from src.AccountDAO import AccountDAO
-from src.AccountDAODatabase import AccountDAODatabase
+from src.AccountRepository import AccountRepository
+from src.AccountRepositoryDatabase import AccountRepositoryDatabase
 
 
 @pytest.fixture
 def signup() -> Signup:
-    return Signup(AccountDAODatabase())
+    return Signup(AccountRepositoryDatabase())
 
 
 @pytest.fixture
@@ -17,9 +17,9 @@ def input_signup():
         "name": "John Doe",
         "email": "john.doe@gmail.com",
         "cpf": "97456321558",
-        "isPassenger": True,
-        "isDriver": False,
-        "carPlate": "AAA9999",
+        "is_passenger": True,
+        "is_driver": False,
+        "car_plate": "AAA9999",
         "password": "123456",
     }
 
@@ -33,10 +33,10 @@ def input_signup_unique():
         "name": f"{random_element}John Doe",
         "email": f"{random_element}john.doe@gmail.com",
         "cpf": "97456321558",
-        "isPassenger": True,
-        "isDriver": False,
+        "is_passenger": True,
+        "is_driver": False,
         "password": f"{random_element}123456",
-        "carPlate": f"{random_element[:3].upper()}9999",
+        "car_plate": f"{random_element[:3].upper()}9999",
     }
 
     return input_signup
@@ -49,7 +49,7 @@ def input_signup_unique():
 async def test_dont_signup_if_invalid_cpf(input_signup, cpf_values, signup, mocker):
     input_signup["cpf"] = cpf_values
     mock_get_by_email = mocker.patch.object(
-        signup.accountDAO, "get_by_email", new_callable=AsyncMock
+        signup.account_repository, "get_by_email", new_callable=AsyncMock
     )
     mock_get_by_email.return_value = None
     with pytest.raises(ValueError, match="Invalid cpf"):
@@ -60,7 +60,7 @@ async def test_dont_signup_if_invalid_cpf(input_signup, cpf_values, signup, mock
 async def test_dont_signup_if_invalid_email(input_signup, signup, mocker):
     input_signup["email"] = "invalid"
     mock_get_by_email = mocker.patch.object(
-        signup.accountDAO, "get_by_email", new_callable=AsyncMock
+        signup.account_repository, "get_by_email", new_callable=AsyncMock
     )
     mock_get_by_email.return_value = None
     with pytest.raises(ValueError, match="Invalid email"):
@@ -71,7 +71,7 @@ async def test_dont_signup_if_invalid_email(input_signup, signup, mocker):
 async def test_dont_signup_if_invalid_name(input_signup, signup, mocker):
     input_signup["name"] = "John"
     mock_get_by_email = mocker.patch.object(
-        signup.accountDAO, "get_by_email", new_callable=AsyncMock
+        signup.account_repository, "get_by_email", new_callable=AsyncMock
     )
     mock_get_by_email.return_value = None
     with pytest.raises(ValueError, match="Invalid name"):
@@ -80,11 +80,11 @@ async def test_dont_signup_if_invalid_name(input_signup, signup, mocker):
 
 @pytest.mark.asyncio
 async def test_dont_signup_if_invalid_carplate(input_signup, signup, mocker):
-    input_signup["carPlate"] = "CAS203a"
-    input_signup["isDriver"] = True
-    input_signup["isPassenger"] = False
+    input_signup["car_plate"] = "CAS203a"
+    input_signup["is_driver"] = True
+    input_signup["is_passenger"] = False
     mock_get_by_email = mocker.patch.object(
-        signup.accountDAO, "get_by_email", new_callable=AsyncMock
+        signup.account_repository, "get_by_email", new_callable=AsyncMock
     )
     mock_get_by_email.return_value = None
     with pytest.raises(ValueError, match="Invalid car plate"):
@@ -93,10 +93,12 @@ async def test_dont_signup_if_invalid_carplate(input_signup, signup, mocker):
 
 @pytest.mark.asyncio
 async def test_dont_signup_if_already_exists(input_signup_unique, signup, mocker):
-    mock_save = mocker.patch.object(signup.accountDAO, "save", new_callable=AsyncMock)
+    mock_save = mocker.patch.object(
+        signup.account_repository, "save", new_callable=AsyncMock
+    )
     mock_save.return_value = None
     mock_get_by_email = mocker.patch.object(
-        signup.accountDAO, "get_by_email", new_callable=AsyncMock
+        signup.account_repository, "get_by_email", new_callable=AsyncMock
     )
     mock_get_by_email.return_value = None
 
@@ -109,39 +111,34 @@ async def test_dont_signup_if_already_exists(input_signup_unique, signup, mocker
 
 @pytest.mark.asyncio
 async def test_user_can_signup(input_signup_unique, signup, mocker):
-    mock_save = mocker.patch.object(signup.accountDAO, "save", new_callable=AsyncMock)
+    mock_save = mocker.patch.object(
+        signup.account_repository, "save", new_callable=AsyncMock
+    )
     mock_save.return_value = None
     mock_get_by_email = mocker.patch.object(
-        signup.accountDAO, "get_by_email", new_callable=AsyncMock
+        signup.account_repository, "get_by_email", new_callable=AsyncMock
     )
     mock_get_by_email.return_value = None
     signup_result = await signup.execute(input_signup_unique)
     print(f"signup result: {signup_result}")
     assert signup_result
-    assert "accountId" in signup_result
-    assert signup_result["accountId"]
-    account = GetAccount(AccountDAODatabase())
+    assert "account_id" in signup_result
+    assert signup_result["account_id"]
+    account = GetAccount(AccountRepositoryDatabase())
     mock_account_get_by_email = mocker.patch.object(
-        account.accountDAO, "get_by_email", new_callable=AsyncMock
+        account.account_repository, "get_by_email", new_callable=AsyncMock
     )
     del input_signup_unique["password"]
-    mock_account_get_by_email.return_value = list(
-        ({"account_id": "asdad"} | input_signup_unique).values()
-    )
+    mock_account_get_by_email.return_value = {
+        "account_id": "asdad"
+    } | input_signup_unique
+
     created_account = await account.execute(input_signup_unique["email"])
     assert created_account
-    print(f"Created account: {created_account}")
-    keys_to_index = {
-        "name": 0,
-        "email": 1,
-        "cpf": 2,
-        "isPassenger": 3,
-        "isDriver": 4,
-        "carPlate": 5,
-    }
-    created_account = created_account[1:]
-    for key, index in keys_to_index.items():
-        print(f"k: {key} - v: {index}")
-        assert input_signup_unique[key] == created_account[index]
+    print(f"1Created account: {created_account}")
+
+    del created_account["account_id"]
+    for key in created_account:
+        assert input_signup_unique[key] == created_account[key]
 
     mock_account_get_by_email.assert_called_once_with(input_signup_unique["email"])

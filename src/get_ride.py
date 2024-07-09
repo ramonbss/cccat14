@@ -2,12 +2,12 @@ import uuid
 import re
 from src.cpf_validator import validate_cpf
 
-from src.RideDAO import RideDAO
+from src.RideRepository import RideRepository
 
 
 class GetRide:
 
-    def __init__(self, ride_dao: RideDAO) -> None:
+    def __init__(self, ride_dao: RideRepository) -> None:
         self.ride_dao = ride_dao
 
     async def execute(self, ride_id: str):

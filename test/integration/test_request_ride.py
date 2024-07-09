@@ -1,8 +1,8 @@
 import pytest
-from src.AccountDAODatabase import AccountDAODatabase
+from src.AccountRepositoryDatabase import AccountRepositoryDatabase
 from src.signup import Signup
 from src.request_ride import RequestRide
-from src.RideDAODatabase import RideDAODatabase
+from src.RideRepositoryDatabase import RideRepositoryDatabase
 from src.get_ride import GetRide
 from random import randint
 
@@ -13,8 +13,8 @@ request_ride_dao = None
 @pytest.fixture(autouse=True)
 def setup():
     global account_dao, request_ride_dao
-    account_dao = AccountDAODatabase()
-    request_ride_dao = RideDAODatabase()
+    account_dao = AccountRepositoryDatabase()
+    request_ride_dao = RideRepositoryDatabase()
     yield
     account_dao = None
     request_ride_dao = None
@@ -22,7 +22,7 @@ def setup():
 
 @pytest.fixture
 def signup() -> Signup:
-    return Signup(AccountDAODatabase())
+    return Signup(AccountRepositoryDatabase())
 
 
 @pytest.fixture
@@ -33,10 +33,10 @@ def input_signup_unique():
         "name": f"{random_element}John Doe",
         "email": f"{random_element}john.doe@gmail.com",
         "cpf": "97456321558",
-        "isPassenger": True,
-        "isDriver": False,
+        "is_passenger": True,
+        "is_driver": False,
         "password": f"{random_element}123456",
-        "carPlate": f"{random_element[:3].upper()}9999",
+        "car_plate": f"{random_element[:3].upper()}9999",
     }
 
     return input_signup
@@ -47,9 +47,8 @@ async def test_can_request_ride(input_signup_unique, signup):
     signup_result = await signup.execute(input_signup_unique)
     request_ride = RequestRide(request_ride_dao, account_dao)
     input_request_ride = {
-        "passenger_id": signup_result["accountId"],
+        "passenger_id": signup_result["account_id"],
         "driver_id": "".join([chr(randint(0, 2) + 97) for _ in range(10)]),
-        "fare": "",
         "distance": "",
         "status": "",
         "from_lat": 0,
@@ -64,19 +63,19 @@ async def test_can_request_ride(input_signup_unique, signup):
     output_get_ride = await GetRide(request_ride_dao).execute(ride_id)
     print(f"Output get_ride {output_get_ride}")
     assert output_get_ride
-    assert output_get_ride["passenger_id"] == input_request_ride["passenger_id"]
-    assert output_get_ride["status"] == "requested"
+    assert output_get_ride.passenger_id == input_request_ride["passenger_id"]
+    assert output_get_ride.status == "requested"
 
 
 @pytest.mark.asyncio
 async def test_drivers_cant_request_ride(input_signup_unique, signup):
-    input_signup_unique["isPassenger"] = False
-    input_signup_unique["isDriver"] = True
+    input_signup_unique["is_passenger"] = False
+    input_signup_unique["is_driver"] = True
 
     signup_result = await signup.execute(input_signup_unique)
     request_ride = RequestRide(request_ride_dao, account_dao)
     input_request_ride = {
-        "passenger_id": signup_result["accountId"],
+        "passenger_id": signup_result["account_id"],
         "driver_id": "".join([chr(randint(0, 2) + 97) for _ in range(10)]),
         "fare": "",
         "distance": "",
@@ -98,7 +97,7 @@ async def test_cant_request_ride_if_passenger_already_have_an_active_ride(
     signup_result = await signup.execute(input_signup_unique)
     request_ride = RequestRide(request_ride_dao, account_dao)
     input_request_ride = {
-        "passenger_id": signup_result["accountId"],
+        "passenger_id": signup_result["account_id"],
         "driver_id": "".join([chr(randint(0, 2) + 97) for _ in range(10)]),
         "fare": "",
         "distance": "",
