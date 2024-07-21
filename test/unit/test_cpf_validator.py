@@ -1,5 +1,5 @@
 import pytest
-from src.cpf_validator import validate_cpf
+from src.domain.cpf_validator import validate_cpf
 
 
 @pytest.fixture

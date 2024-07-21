@@ -1,5 +1,5 @@
-from src.RideRepository import RideRepository
-from src.AccountRepository import AccountRepository
+from src.application.repository.RideRepository import RideRepository
+from src.application.repository.AccountRepository import AccountRepository
 
 
 class AcceptRide:

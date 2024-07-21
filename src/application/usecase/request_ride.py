@@ -1,9 +1,9 @@
 import uuid
 from datetime import datetime
-from src.Ride import Ride
-from src.RideRepository import RideRepository
-from src.AccountRepository import AccountRepository
-from src.Account import Account
+from src.domain.Ride import Ride
+from src.application.repository.RideRepository import RideRepository
+from src.application.repository.AccountRepository import AccountRepository
+from src.domain.Account import Account
 
 
 class RequestRide:

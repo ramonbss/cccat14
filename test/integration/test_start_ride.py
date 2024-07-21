@@ -1,13 +1,14 @@
 import pytest
-from src.AccountRepositoryDatabase import AccountRepositoryDatabase
-from src.accept_ride import AcceptRide
-from src.signup import Signup
-from src.request_ride import RequestRide
-from src.RideRepositoryDatabase import RideRepositoryDatabase
-from src.get_ride import GetRide
+from src.infra.repository.AccountRepositoryDatabase import AccountRepositoryDatabase
+from src.application.usecase.accept_ride import AcceptRide
+from src.application.usecase.signup import Signup
+from src.application.usecase.request_ride import RequestRide
+from src.infra.repository.RideRepositoryDatabase import RideRepositoryDatabase
+from src.application.usecase.get_ride import GetRide
 from random import randint
 
-from src.start_ride import StartRide
+from src.infra.database.sqlite_adapter import SqliteAdapter
+from src.application.usecase.start_ride import StartRide
 
 account_dao = None
 request_ride_dao = None
@@ -15,12 +16,14 @@ signup = None
 request_ride = None
 accept_ride = None
 start_ride = None
+database_connection = None
 
 
 @pytest.fixture(autouse=True)
 def setup():
-    global account_dao, request_ride_dao, signup, request_ride, accept_ride, start_ride
-    account_dao = AccountRepositoryDatabase()
+    global account_dao, request_ride_dao, signup, request_ride, accept_ride, start_ride, database_connection
+    database_connection = SqliteAdapter()
+    account_dao = AccountRepositoryDatabase(database_connection)
     request_ride_dao = RideRepositoryDatabase()
     signup = Signup(account_dao)
     request_ride = RequestRide(request_ride_dao, account_dao)
@@ -33,6 +36,8 @@ def setup():
     request_ride = None
     accept_ride = None
     start_ride = None
+    database_connection.close()
+    database_connection = None
 
 
 @pytest.fixture

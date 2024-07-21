@@ -1,14 +1,26 @@
 import pytest
-from src.signup import Signup
-from src.get_user_account import GetAccount
+from src.application.usecase.signup import Signup
+from src.application.usecase.get_user_account import GetAccount
 from unittest.mock import AsyncMock
-from src.AccountRepository import AccountRepository
-from src.AccountRepositoryDatabase import AccountRepositoryDatabase
+from src.application.repository.AccountRepository import AccountRepository
+from src.infra.repository.AccountRepositoryDatabase import AccountRepositoryDatabase
+from src.infra.database.sqlite_adapter import SqliteAdapter
+
+database_connection = None
+
+
+@pytest.fixture(autouse=True)
+def setup():
+    global database_connection
+    database_connection = SqliteAdapter()
+    yield
+    database_connection.close()
+    database_connection = None
 
 
 @pytest.fixture
 def signup() -> Signup:
-    return Signup(AccountRepositoryDatabase())
+    return Signup(AccountRepositoryDatabase(database_connection))
 
 
 @pytest.fixture
@@ -124,7 +136,7 @@ async def test_user_can_signup(input_signup_unique, signup, mocker):
     assert signup_result
     assert "account_id" in signup_result
     assert signup_result["account_id"]
-    account = GetAccount(AccountRepositoryDatabase())
+    account = GetAccount(AccountRepositoryDatabase(database_connection))
     mock_account_get_by_email = mocker.patch.object(
         account.account_repository, "get_by_email", new_callable=AsyncMock
     )

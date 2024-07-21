@@ -1,9 +1,9 @@
 from datetime import datetime
 from typing import Optional
-from src.Ride import Ride
+from src.domain.Ride import Ride
 from src.conf.paths import DATABASE_FOLDER
 import aiosqlite
-from src.RideRepository import RideRepository
+from src.application.repository.RideRepository import RideRepository
 
 
 class RideRepositoryDatabase(RideRepository):

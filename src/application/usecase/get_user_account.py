@@ -1,4 +1,4 @@
-from src.AccountRepository import AccountRepository
+from src.application.repository.AccountRepository import AccountRepository
 
 
 class GetAccount:

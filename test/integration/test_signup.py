@@ -1,12 +1,14 @@
 import pytest
-from src.signup import Signup
-from src.get_user_account import GetAccount
-from src.AccountRepositoryDatabase import AccountRepositoryDatabase
+from src.application.usecase.signup import Signup
+from src.application.usecase.get_user_account import GetAccount
+from src.infra.repository.AccountRepositoryDatabase import AccountRepositoryDatabase
+from src.infra.database.sqlite_adapter import SqliteAdapter
 
 
 @pytest.fixture
 def signup() -> Signup:
-    return Signup(AccountRepositoryDatabase())
+    database_connection = SqliteAdapter()
+    return Signup(AccountRepositoryDatabase(database_connection))
 
 
 @pytest.fixture
@@ -88,9 +90,9 @@ async def test_user_can_signup(input_signup_unique, signup):
     print(f"signup result: {signup_result}")
     assert signup_result
     assert "account_id" in signup_result
-    created_account = await GetAccount(AccountRepositoryDatabase()).execute(
-        input_signup_unique["email"]
-    )
+    created_account = await GetAccount(
+        AccountRepositoryDatabase(SqliteAdapter())
+    ).execute(input_signup_unique["email"])
     assert created_account
     print(created_account)
     del input_signup_unique["password"]

@@ -1,8 +1,8 @@
 import uuid
 import re
-from src.cpf_validator import validate_cpf
+from src.domain.cpf_validator import validate_cpf
 
-from src.RideRepository import RideRepository
+from src.application.repository.RideRepository import RideRepository
 
 
 class GetRide:

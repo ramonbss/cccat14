@@ -1,28 +1,34 @@
 import pytest
-from src.AccountRepositoryDatabase import AccountRepositoryDatabase
-from src.signup import Signup
-from src.request_ride import RequestRide
-from src.RideRepositoryDatabase import RideRepositoryDatabase
-from src.get_ride import GetRide
+from src.infra.repository.AccountRepositoryDatabase import AccountRepositoryDatabase
+from src.application.usecase.signup import Signup
+from src.application.usecase.request_ride import RequestRide
+from src.infra.repository.RideRepositoryDatabase import RideRepositoryDatabase
+from src.application.usecase.get_ride import GetRide
 from random import randint
+
+from src.infra.database.sqlite_adapter import SqliteAdapter
 
 account_dao = None
 request_ride_dao = None
+database_connection = None
 
 
 @pytest.fixture(autouse=True)
 def setup():
-    global account_dao, request_ride_dao
-    account_dao = AccountRepositoryDatabase()
+    global account_dao, request_ride_dao, database_connection
+    database_connection = SqliteAdapter()
+    account_dao = AccountRepositoryDatabase(database_connection)
     request_ride_dao = RideRepositoryDatabase()
     yield
     account_dao = None
     request_ride_dao = None
+    database_connection.close()
+    database_connection = None
 
 
 @pytest.fixture
 def signup() -> Signup:
-    return Signup(AccountRepositoryDatabase())
+    return Signup(AccountRepositoryDatabase(database_connection))
 
 
 @pytest.fixture

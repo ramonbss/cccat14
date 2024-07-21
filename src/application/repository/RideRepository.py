@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import Optional
 
-from src.Ride import Ride
+from src.domain.Ride import Ride
 
 
 class RideRepository(ABC):

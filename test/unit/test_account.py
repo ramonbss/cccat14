@@ -1,4 +1,4 @@
-from src.Account import Account
+from src.domain.Account import Account
 
 
 def test_can_create_account():

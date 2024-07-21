@@ -1,7 +1,7 @@
 import re
 import uuid
 
-from src.cpf_validator import validate_cpf
+from src.domain.cpf_validator import validate_cpf
 
 
 class Account:

@@ -1,9 +1,21 @@
 import pytest
 import httpx
-from src.signup import Signup
-from src.AccountRepositoryDatabase import AccountRepositoryDatabase
+from src.application.usecase.signup import Signup
+from src.infra.repository.AccountRepositoryDatabase import AccountRepositoryDatabase
+from src.infra.database.sqlite_adapter import SqliteAdapter
 
 API_ENDPOINT = "http://localhost:8080/"
+
+database_connection = None
+
+
+@pytest.fixture(autouse=True)
+def setup():
+    global database_connection
+    database_connection = SqliteAdapter()
+    yield
+    database_connection.close()
+    database_connection = None
 
 
 @pytest.fixture
@@ -44,14 +56,18 @@ def input_signup_unique():
 async def test_dont_signup_if_invalid_cpf(input_signup_unique, cpf_values):
     input_signup_unique["cpf"] = cpf_values
     with pytest.raises(ValueError, match="Invalid cpf"):
-        await Signup(AccountRepositoryDatabase()).execute(input_signup_unique)
+        await Signup(AccountRepositoryDatabase(database_connection)).execute(
+            input_signup_unique
+        )
 
 
 @pytest.mark.asyncio
 async def test_dont_signup_if_invalid_email(input_signup_unique):
     input_signup_unique["email"] = "invalid"
     with pytest.raises(ValueError, match="Invalid email"):
-        await Signup(AccountRepositoryDatabase()).execute(input_signup_unique)
+        await Signup(AccountRepositoryDatabase(database_connection)).execute(
+            input_signup_unique
+        )
 
 
 @pytest.mark.asyncio

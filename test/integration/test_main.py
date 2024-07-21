@@ -1,6 +1,6 @@
 import pytest
 import httpx
-from src.signup import Signup
+from src.application.usecase.signup import Signup
 
 API_ENDPOINT = "http://localhost:8080/"
 

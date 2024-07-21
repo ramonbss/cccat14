@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import Awaitable, Optional
 
-from src.Account import Account
+from src.domain.Account import Account
 
 
 class AccountRepository(ABC):

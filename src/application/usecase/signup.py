@@ -1,6 +1,6 @@
-from src.Account import Account
+from src.domain.Account import Account
 
-from src.AccountRepositoryDatabase import AccountRepositoryDatabase
+from src.infra.repository.AccountRepositoryDatabase import AccountRepositoryDatabase
 
 
 class Signup:
