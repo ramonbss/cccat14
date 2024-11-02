@@ -4,6 +4,7 @@ from src.application.usecase.accept_ride import AcceptRide
 from src.application.usecase.signup import Signup
 from src.application.usecase.request_ride import RequestRide
 from src.infra.repository.RideRepositoryDatabase import RideRepositoryDatabase
+from src.infra.repository.PositionRepositoryDatabase import PositionRepositoryDatabase
 from src.application.usecase.get_ride import GetRide
 from random import randint
 from src.infra.database.sqlite_adapter import SqliteAdapter
@@ -14,15 +15,17 @@ signup = None
 request_ride = None
 accept_ride = None
 database_connection = None
+position_repository = None
 
 
 @pytest.fixture(autouse=True)
 def setup():
-    global account_dao, request_ride_dao, signup, request_ride, accept_ride, database_connection
+    global account_dao, request_ride_dao, signup, request_ride, accept_ride, database_connection, position_repository
     database_connection = SqliteAdapter()
     account_dao = AccountRepositoryDatabase(database_connection)
     database_connection = SqliteAdapter()
     request_ride_dao = RideRepositoryDatabase()
+    position_repository = PositionRepositoryDatabase(database_connection)
     signup = Signup(account_dao)
     request_ride = RequestRide(request_ride_dao, account_dao)
     accept_ride = AcceptRide(request_ride_dao, account_dao)
@@ -35,6 +38,7 @@ def setup():
     accept_ride = None
     database_connection.close()
     database_connection = None
+    position_repository = None
 
 
 @pytest.fixture
@@ -102,9 +106,11 @@ async def test_can_accept_a_ride(
     await accept_ride.execute(input_accept_ride)
 
     ride_id = output_request_ride["ride_id"]
-    output_get_ride = await GetRide(request_ride_dao).execute(ride_id)
-    assert output_get_ride.status == "accepted"
-    assert output_get_ride.driver_id == output_signup_driver["account_id"]
+    output_get_ride = await GetRide(request_ride_dao, position_repository).execute(
+        ride_id
+    )
+    assert output_get_ride["status"] == "accepted"
+    assert output_get_ride["driver_id"] == output_signup_driver["account_id"]
 
 
 @pytest.mark.asyncio

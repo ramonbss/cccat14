@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Optional
 from uuid import uuid4
 
 
@@ -55,3 +56,16 @@ class Ride:
             None,
             None,
         )
+
+    def accept(self, driver_id: str):
+        self.driver_id = driver_id
+        self.status = "accepted"
+
+    def start(self):
+        self.status = "in_progress"
+
+    def get_status(self) -> str:
+        return self.status
+
+    def get_driver_id(self) -> Optional[str]:
+        return self.driver_id

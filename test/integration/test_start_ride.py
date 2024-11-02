@@ -4,6 +4,7 @@ from src.application.usecase.accept_ride import AcceptRide
 from src.application.usecase.signup import Signup
 from src.application.usecase.request_ride import RequestRide
 from src.infra.repository.RideRepositoryDatabase import RideRepositoryDatabase
+from src.infra.repository.PositionRepositoryDatabase import PositionRepositoryDatabase
 from src.application.usecase.get_ride import GetRide
 from random import randint
 
@@ -17,11 +18,12 @@ request_ride = None
 accept_ride = None
 start_ride = None
 database_connection = None
+position_repository = None
 
 
 @pytest.fixture(autouse=True)
 def setup():
-    global account_dao, request_ride_dao, signup, request_ride, accept_ride, start_ride, database_connection
+    global account_dao, request_ride_dao, signup, request_ride, accept_ride, start_ride, database_connection, position_repository
     database_connection = SqliteAdapter()
     account_dao = AccountRepositoryDatabase(database_connection)
     request_ride_dao = RideRepositoryDatabase()
@@ -29,6 +31,7 @@ def setup():
     request_ride = RequestRide(request_ride_dao, account_dao)
     accept_ride = AcceptRide(request_ride_dao, account_dao)
     start_ride = StartRide(request_ride_dao, account_dao)
+    position_repository = PositionRepositoryDatabase(database_connection)
     yield
     account_dao = None
     request_ride_dao = None
@@ -38,6 +41,7 @@ def setup():
     start_ride = None
     database_connection.close()
     database_connection = None
+    position_repository = None
 
 
 @pytest.fixture
@@ -75,7 +79,7 @@ def input_driver_signup_unique():
 
 
 @pytest.mark.asyncio
-async def test_can_accept_a_ride(
+async def test_can_start_a_ride(
     input_passenger_signup_unique, input_driver_signup_unique
 ):
     output_signup_passenger_result = await signup.execute(input_passenger_signup_unique)
@@ -102,5 +106,7 @@ async def test_can_accept_a_ride(
     input_start_ride = {"ride_id": ride_id}
     await start_ride.execute(input_start_ride)
 
-    output_get_ride = await GetRide(request_ride_dao).execute(ride_id)
-    assert output_get_ride.status == "in_progress"
+    output_get_ride = await GetRide(request_ride_dao, position_repository).execute(
+        ride_id
+    )
+    assert output_get_ride["status"] == "in_progress"

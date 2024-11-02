@@ -3,6 +3,7 @@ from src.infra.repository.AccountRepositoryDatabase import AccountRepositoryData
 from src.application.usecase.signup import Signup
 from src.application.usecase.request_ride import RequestRide
 from src.infra.repository.RideRepositoryDatabase import RideRepositoryDatabase
+from src.infra.repository.PositionRepositoryDatabase import PositionRepositoryDatabase
 from src.application.usecase.get_ride import GetRide
 from random import randint
 
@@ -11,19 +12,22 @@ from src.infra.database.sqlite_adapter import SqliteAdapter
 account_dao = None
 request_ride_dao = None
 database_connection = None
+position_repository = None
 
 
 @pytest.fixture(autouse=True)
 def setup():
-    global account_dao, request_ride_dao, database_connection
+    global account_dao, request_ride_dao, database_connection, position_repository
     database_connection = SqliteAdapter()
     account_dao = AccountRepositoryDatabase(database_connection)
     request_ride_dao = RideRepositoryDatabase()
+    position_repository = PositionRepositoryDatabase(database_connection)
     yield
     account_dao = None
     request_ride_dao = None
     database_connection.close()
     database_connection = None
+    position_repository = None
 
 
 @pytest.fixture
@@ -66,11 +70,13 @@ async def test_can_request_ride(input_signup_unique, signup):
     output_request_ride = await request_ride.execute(input_request_ride)
     assert output_request_ride["ride_id"]
     ride_id = output_request_ride["ride_id"]
-    output_get_ride = await GetRide(request_ride_dao).execute(ride_id)
+    output_get_ride = await GetRide(request_ride_dao, position_repository).execute(
+        ride_id
+    )
     print(f"Output get_ride {output_get_ride}")
     assert output_get_ride
-    assert output_get_ride.passenger_id == input_request_ride["passenger_id"]
-    assert output_get_ride.status == "requested"
+    assert output_get_ride["passenger_id"] == input_request_ride["passenger_id"]
+    assert output_get_ride["status"] == "requested"
 
 
 @pytest.mark.asyncio

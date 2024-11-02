@@ -19,7 +19,21 @@ class SqliteAdapter(DatabaseConnection):
             async with database_connection.execute(query, params) as cursor:
                 result = await cursor.fetchone()
                 await database_connection.commit()
-                return Account(**result) if result else None
+                # return Account(**result) if result else None
+                return result
+        finally:
+            await database_connection.close()
+
+    async def query_all(self, query: str, params):
+        try:
+            database_connection = await aiosqlite.connect(f"{DATABASE_FOLDER}/app.db")
+            database_connection.row_factory = self._dict_factory
+
+            async with database_connection.execute(query, params) as cursor:
+                result = await cursor.fetchall()
+                await database_connection.commit()
+                # return Account(**result) if result else None
+                return result
         finally:
             await database_connection.close()
 

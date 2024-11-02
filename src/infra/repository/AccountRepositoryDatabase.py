@@ -25,11 +25,13 @@ class AccountRepositoryDatabase(AccountRepository):
         )
 
     async def get_by_email(self, email: str) -> Optional[Account]:
-        return await self.database_connection.query(
+        result = await self.database_connection.query(
             "SELECT * FROM cccat14_account WHERE email = ?", (email,)
         )
+        return Account(**result) if result else None
 
     async def get_by_account_id(self, account_id: str) -> Optional[Account]:
-        return await self.database_connection.query(
+        result = await self.database_connection.query(
             "SELECT * FROM cccat14_account WHERE account_id = ?", (account_id,)
         )
+        return Account(**result) if result else None

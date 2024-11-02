@@ -6,6 +6,7 @@ import asyncio
 async def create_databases():
     await create_users_db()
     await create_rides_db()
+    await create_position_table()
 
 
 async def create_users_db():
@@ -44,6 +45,22 @@ async def create_rides_db():
                 date TIMESTAMP
             )
         """
+        )
+        await db.commit()
+
+
+async def create_position_table():
+    async with aiosqlite.connect(f"{DATABASE_FOLDER}/app.db") as db:
+        await db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS cccat14_position(
+                position_id UUID PRIMARY KEY,
+                ride_id UUID,
+                lat NUMERIC,
+                long NUMERIC,
+                date  TIMESTAMP
+            )
+"""
         )
         await db.commit()
 
