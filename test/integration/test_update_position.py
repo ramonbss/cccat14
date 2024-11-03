@@ -49,40 +49,6 @@ def setup():
     position_repository = None
 
 
-@pytest.fixture
-def input_passenger_signup_unique():
-
-    random_element = "".join([chr(randint(0, 2) + 97) for _ in range(10)])
-    input_signup = {
-        "name": f"{random_element}John Doe",
-        "email": f"{random_element}john.doe@gmail.com",
-        "cpf": "97456321558",
-        "is_passenger": True,
-        "is_driver": False,
-        "password": f"{random_element}123456",
-        "car_plate": "",
-    }
-
-    return input_signup
-
-
-@pytest.fixture
-def input_driver_signup_unique():
-
-    random_element = "".join([chr(randint(0, 2) + 97) for _ in range(10)])
-    input_signup = {
-        "name": f"{random_element}John Doe",
-        "email": f"{random_element}john.doe@gmail.com",
-        "cpf": "97456321558",
-        "is_passenger": False,
-        "is_driver": True,
-        "password": f"{random_element}123456",
-        "car_plate": f"{random_element[:3].upper()}9999",
-    }
-
-    return input_signup
-
-
 @pytest.mark.asyncio
 async def test_can_accept_a_ride(
     input_passenger_signup_unique, input_driver_signup_unique

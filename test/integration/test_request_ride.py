@@ -35,23 +35,6 @@ def signup() -> Signup:
     return Signup(AccountRepositoryDatabase(database_connection))
 
 
-@pytest.fixture
-def input_signup_unique():
-
-    random_element = "".join([chr(randint(0, 2) + 97) for _ in range(10)])
-    input_signup = {
-        "name": f"{random_element}John Doe",
-        "email": f"{random_element}john.doe@gmail.com",
-        "cpf": "97456321558",
-        "is_passenger": True,
-        "is_driver": False,
-        "password": f"{random_element}123456",
-        "car_plate": f"{random_element[:3].upper()}9999",
-    }
-
-    return input_signup
-
-
 @pytest.mark.asyncio
 async def test_can_request_ride(input_signup_unique, signup):
     signup_result = await signup.execute(input_signup_unique)
