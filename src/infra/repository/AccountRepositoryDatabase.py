@@ -15,10 +15,10 @@ class AccountRepositoryDatabase(AccountRepository):
             "INSERT INTO cccat14_account (account_id, name, email, cpf, car_plate, is_passenger, is_driver) VALUES (?, ?, ?, ?, ?, ?, ?)",
             (
                 user_infos.account_id,
-                user_infos.name,
-                user_infos.email,
-                user_infos.cpf,
-                user_infos.car_plate,
+                user_infos.name.value,
+                user_infos.email.value,
+                user_infos.cpf.value,
+                user_infos.car_plate.value,
                 bool(user_infos.is_passenger),
                 bool(user_infos.is_driver),
             ),
@@ -28,7 +28,9 @@ class AccountRepositoryDatabase(AccountRepository):
         result = await self.database_connection.query(
             "SELECT * FROM cccat14_account WHERE email = ?", (email,)
         )
-        return Account(**result) if result else None
+        if not result:
+            return
+        return result
 
     async def get_by_account_id(self, account_id: str) -> Optional[Account]:
         result = await self.database_connection.query(

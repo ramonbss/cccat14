@@ -17,7 +17,7 @@ class RideRepositoryDatabase(RideRepository):
                 (
                     ride_infos.ride_id,
                     ride_infos.passenger_id,
-                    ride_infos.status,
+                    ride_infos._status.value,
                     ride_infos.from_lat,
                     ride_infos.from_long,
                     ride_infos.to_lat,
@@ -77,14 +77,16 @@ class RideRepositoryDatabase(RideRepository):
 
     async def update(self, ride_infos: Ride):
         database_connection = await aiosqlite.connect(f"{DATABASE_FOLDER}/app.db")
-        update_query = f"UPDATE cccat14_ride SET status = {ride_infos.status}, driver_id = {ride_infos.driver_id} WHERE ride_id = {ride_infos.ride_id}"
+        update_query = f"UPDATE cccat14_ride SET status = {ride_infos._status}, driver_id = {ride_infos.driver_id}, distance = {ride_infos.distance}, fare = {ride_infos.fare} WHERE ride_id = {ride_infos.ride_id}"
         print(f"Update query: {update_query}")
         try:
             async with database_connection.execute(
-                "UPDATE cccat14_ride SET status = ?, driver_id = ? WHERE ride_id = ?",
+                "UPDATE cccat14_ride SET status = ?, driver_id = ?, distance = ?, fare = ? WHERE ride_id = ?",
                 (
-                    ride_infos.status,
+                    ride_infos._status.value,
                     ride_infos.driver_id,
+                    ride_infos.distance,
+                    ride_infos.fare,
                     ride_infos.ride_id,
                 ),
             ):

@@ -7,6 +7,7 @@ from src.infra.repository.RideRepositoryDatabase import RideRepositoryDatabase
 from src.infra.repository.PositionRepositoryDatabase import PositionRepositoryDatabase
 from src.application.usecase.get_ride import GetRide
 from random import randint
+from src.domain.ride_status import InProgressStatus
 
 from src.infra.database.sqlite_adapter import SqliteAdapter
 from src.application.usecase.start_ride import StartRide
@@ -54,7 +55,6 @@ async def test_can_start_a_ride(
         "driver_id": "".join([chr(randint(0, 2) + 97) for _ in range(10)]),
         "fare": "",
         "distance": "",
-        "status": "",
         "from_lat": 0,
         "from_long": 0,
         "to_lat": 0,

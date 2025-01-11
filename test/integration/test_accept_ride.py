@@ -56,7 +56,6 @@ async def test_can_accept_a_ride(
         "driver_id": "".join([chr(randint(0, 2) + 97) for _ in range(10)]),
         "fare": "",
         "distance": "",
-        "status": "",
         "from_lat": 0,
         "from_long": 0,
         "to_lat": 0,

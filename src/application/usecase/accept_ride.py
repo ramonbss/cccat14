@@ -16,7 +16,6 @@ class AcceptRide:
             raise ValueError("Only drivers can accept a ride")
         ride = await self.ride_repository.get_ride(input["ride_id"])
 
-        ride.status = "accepted"
-        ride.driver_id = input["driver_id"]
+        ride.accept(input["driver_id"])
 
         await self.ride_repository.update(ride)

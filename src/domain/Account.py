@@ -1,21 +1,23 @@
 import re
 import uuid
 
-from src.domain.cpf_validator import validate_cpf
+from src.domain.Cpf import Cpf
+from src.domain.Emai import Email
+from src.domain.Name import Name
+from src.domain.CarPlate import CarPlate
 
 
 class Account:
     def __init__(
-        self, account_id, name, email, cpf, car_plate, is_passenger, is_driver
+        self,
+        account_id,
+        name: Name,
+        email: Email,
+        cpf: Cpf,
+        car_plate: CarPlate,
+        is_passenger,
+        is_driver,
     ) -> None:
-        if self.is_invalid_name(name):
-            raise ValueError("Invalid name")
-        if self.is_invalid_email(email):
-            raise ValueError("Invalid email")
-        if not validate_cpf(cpf):
-            raise ValueError("Invalid cpf")
-        if is_driver and self.is_invalid_car_plate(car_plate):
-            raise ValueError("Invalid car plate")
 
         self.account_id = account_id
         self.name = name
@@ -26,15 +28,21 @@ class Account:
         self.is_driver = is_driver
 
     @staticmethod
-    def create(name, email, cpf, car_plate, is_passenger, is_driver):
+    def create(
+        name: str,
+        email: str,
+        cpf: str,
+        car_plate: str,
+        is_passenger: bool,
+        is_driver: bool,
+    ):
         account_id = str(uuid.uuid4())
-        return Account(account_id, name, email, cpf, car_plate, is_passenger, is_driver)
-
-    def is_invalid_name(self, name):
-        return not re.match(r"[a-zA-Z]+ [a-zA-Z]+", name)
-
-    def is_invalid_email(self, email):
-        return not re.match(r"^(.+)@(.+)$", email)
-
-    def is_invalid_car_plate(self, car_plate):
-        return not re.match(r"[A-Z]{3}[0-9]{4}", car_plate)
+        return Account(
+            account_id,
+            Name(name),
+            Email(email),
+            Cpf(cpf),
+            CarPlate(car_plate),
+            is_passenger,
+            is_driver,
+        )

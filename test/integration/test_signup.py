@@ -80,4 +80,4 @@ async def test_user_can_signup(input_signup_unique, signup):
     del input_signup_unique["password"]
     print(f"created account: {created_account}")
     for key in input_signup_unique:
-        assert input_signup_unique[key] == getattr(created_account, key)
+        assert input_signup_unique[key] == created_account[key]

@@ -1,57 +1,19 @@
 import pytest
-from src.application.repository.PositionRepository import PositionRepository
-from src.application.usecase.update_position import UpdatePosition
-from src.infra.repository.AccountRepositoryDatabase import AccountRepositoryDatabase
-from src.application.usecase.accept_ride import AcceptRide
-from src.application.usecase.signup import Signup
-from src.application.usecase.request_ride import RequestRide
-from src.infra.repository.PositionRepositoryDatabase import PositionRepositoryDatabase
-from src.infra.repository.RideRepositoryDatabase import RideRepositoryDatabase
 from src.application.usecase.get_ride import GetRide
 from random import randint
-
-from src.infra.database.sqlite_adapter import SqliteAdapter
-from src.application.usecase.start_ride import StartRide
-
-account_dao = None
-request_ride_dao = None
-signup = None
-request_ride = None
-accept_ride = None
-start_ride = None
-database_connection = None
-update_position = None
-position_repository = None
-
-
-@pytest.fixture(autouse=True)
-def setup():
-    global account_dao, request_ride_dao, signup, request_ride, accept_ride, start_ride, database_connection, update_position, position_repository
-    database_connection = SqliteAdapter()
-    account_dao = AccountRepositoryDatabase(database_connection)
-    request_ride_dao = RideRepositoryDatabase()
-    position_repository = PositionRepositoryDatabase(database_connection)
-    signup = Signup(account_dao)
-    request_ride = RequestRide(request_ride_dao, account_dao)
-    accept_ride = AcceptRide(request_ride_dao, account_dao)
-    start_ride = StartRide(request_ride_dao, account_dao)
-    update_position = UpdatePosition(request_ride_dao, position_repository)
-    yield
-    account_dao = None
-    request_ride_dao = None
-    signup = None
-    request_ride = None
-    accept_ride = None
-    start_ride = None
-    database_connection.close()
-    database_connection = None
-    update_position = None
-    position_repository = None
 
 
 @pytest.mark.asyncio
 async def test_can_accept_a_ride(
-    input_passenger_signup_unique, input_driver_signup_unique
+    input_passenger_signup_unique,
+    input_driver_signup_unique,
+    signup,
+    request_ride,
+    accept_ride,
+    start_ride,
+    update_position,
+    request_ride_dao,
+    position_repository,
 ):
     output_signup_passenger_result = await signup.execute(input_passenger_signup_unique)
     input_request_ride = {

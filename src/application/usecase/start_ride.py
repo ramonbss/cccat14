@@ -12,5 +12,5 @@ class StartRide:
 
     async def execute(self, input):
         ride = await self.ride_repository.get_ride(input["ride_id"])
-        ride.status = "in_progress"
+        ride.start()
         await self.ride_repository.update(ride)
